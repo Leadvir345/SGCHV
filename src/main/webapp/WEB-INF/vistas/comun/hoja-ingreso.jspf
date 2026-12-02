@@ -1,0 +1,89 @@
+<%-- Hoja de ingreso en modo solo lectura (usa la variable orden) --%>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<c:set var="hoja" value="${orden.hojaIngreso}"/>
+<div class="rejilla-2">
+    <section class="tarjeta">
+        <div class="tarjeta-titulo">
+            <h3>Datos de llegada</h3>
+            <span class="chip-estructura">Check-in</span>
+        </div>
+        <dl class="datos">
+            <dt>Fecha de ingreso</dt><dd>${hoja.fechaIngresoTexto}</dd>
+            <dt>Recibió</dt><dd><c:out value="${hoja.registradoPor}"/></dd>
+            <dt>Kilometraje</dt><dd>${hoja.kilometrajeTexto}</dd>
+            <dt>Combustible</dt>
+            <dd>
+                <span class="medidor ${hoja.nivelCombustible eq 0 ? 'bajo' : ''}" aria-hidden="true">
+                    <c:forEach begin="0" end="4" var="segmento"><span class="${segmento le hoja.nivelCombustible ? 'lleno' : ''}"></span></c:forEach>
+                </span>
+                ${hoja.nivelCombustibleTexto}
+            </dd>
+        </dl>
+    </section>
+    <section class="tarjeta">
+        <div class="tarjeta-titulo">
+            <h3>Inspección de sistemas</h3>
+            <span class="chip-estructura">Arreglos paralelos</span>
+        </div>
+        <ul class="lista-revision">
+            <c:forEach var="sistema" items="${SISTEMAS}" varStatus="posSistema">
+                <li class="fila-revision">
+                    <span>${sistema}</span>
+                    <c:choose>
+                        <c:when test="${hoja.sistemasFuncionan[posSistema.index]}"><span class="ok"><span class="marcador ok"></span>Funciona</span></c:when>
+                        <c:otherwise><span class="falla"><span class="marcador falla"></span>No funciona</span></c:otherwise>
+                    </c:choose>
+                </li>
+            </c:forEach>
+        </ul>
+        <h4>Testigos encendidos en el tablero</h4>
+        <c:choose>
+            <c:when test="${hoja.cantidadTestigosEncendidos eq 0}">
+                <p class="ok">Ningún testigo encendido.</p>
+            </c:when>
+            <c:otherwise>
+                <ul class="lista-simple">
+                    <c:forEach var="testigo" items="${TESTIGOS}" varStatus="posTestigo">
+                        <c:if test="${hoja.testigosEncendidos[posTestigo.index]}"><li class="falla">${testigo}</li></c:if>
+                    </c:forEach>
+                </ul>
+            </c:otherwise>
+        </c:choose>
+    </section>
+</div>
+
+<section class="tarjeta">
+    <div class="tarjeta-titulo">
+        <h3>Carrocería y exteriores</h3>
+        <span class="chip-estructura">Arreglo de 17 zonas</span>
+    </div>
+    <div class="rejilla-diagrama">
+        <div>
+            <c:set var="danosDiagrama" value="${hoja.danosCarroceria}"/>
+            <c:set var="diagramaEditable" value="${false}"/>
+            <%@ include file="/WEB-INF/vistas/comun/diagrama.jspf" %>
+        </div>
+        <div>
+            <h4>Daños marcados (${hoja.cantidadDanos})</h4>
+            <c:choose>
+                <c:when test="${hoja.cantidadDanos eq 0}">
+                    <p class="ok">Sin daños registrados en la carrocería.</p>
+                </c:when>
+                <c:otherwise>
+                    <ul class="lista-simple">
+                        <c:forEach var="dano" items="${hoja.danosTexto}"><li>${dano}</li></c:forEach>
+                    </ul>
+                </c:otherwise>
+            </c:choose>
+            <h4>Neumáticos</h4>
+            <ul class="lista-simple">
+                <c:forEach var="llanta" items="${NEUMATICOS}" varStatus="posLlanta">
+                    <c:set var="estadoLlanta" value="${hoja.estadoNeumaticos[posLlanta.index]}"/>
+                    <li>${llanta}: <strong class="${estadoLlanta ge 2 ? 'falla' : ''}">${ESTADOS_NEUMATICO[estadoLlanta]}</strong></li>
+                </c:forEach>
+            </ul>
+            <h4>Observaciones y daños preexistentes</h4>
+            <p class="texto-largo"><c:out value="${empty hoja.observaciones ? 'Sin observaciones.' : hoja.observaciones}"/></p>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,39 @@
+<%-- Diagrama de carrocería visto desde arriba (usa danosDiagrama y diagramaEditable) --%>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<svg class="diagrama ${diagramaEditable ? 'diagrama-editable' : ''}" viewBox="0 0 300 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama de la carrocería vista desde arriba">
+    <text class="diagrama-texto" x="150" y="13">FRENTE</text>
+    <text class="diagrama-texto" x="150" y="495">ATRÁS</text>
+    <text class="diagrama-texto" x="10" y="250" transform="rotate(-90 10 250)">IZQUIERDA</text>
+    <text class="diagrama-texto" x="290" y="250" transform="rotate(90 290 250)">DERECHA</text>
+
+    <%-- Silueta y llantas --%>
+    <rect class="carroceria-base" x="44" y="19" width="212" height="460" rx="38"/>
+    <rect class="llanta" x="29" y="70" width="14" height="52" rx="4"/>
+    <rect class="llanta" x="257" y="70" width="14" height="52" rx="4"/>
+    <rect class="llanta" x="29" y="372" width="14" height="52" rx="4"/>
+    <rect class="llanta" x="257" y="372" width="14" height="52" rx="4"/>
+
+    <%-- Zonas: data-zona es la posición en ZONAS_CARROCERIA y dano-N define el color --%>
+    <rect class="zona dano-${danosDiagrama[0]}" data-zona="0" x="75" y="22" width="150" height="26" rx="12"><title>${ZONAS_CARROCERIA[0]}</title></rect>
+    <rect class="zona dano-${danosDiagrama[1]}" data-zona="1" x="75" y="52" width="150" height="90" rx="6"><title>${ZONAS_CARROCERIA[1]}</title></rect>
+    <polygon class="zona vidrio dano-${danosDiagrama[2]}" data-zona="2" points="80,146 220,146 208,184 92,184"><title>${ZONAS_CARROCERIA[2]}</title></polygon>
+    <rect class="zona dano-${danosDiagrama[3]}" data-zona="3" x="92" y="188" width="116" height="124" rx="6"><title>${ZONAS_CARROCERIA[3]}</title></rect>
+    <polygon class="zona vidrio dano-${danosDiagrama[4]}" data-zona="4" points="92,316 208,316 220,350 80,350"><title>${ZONAS_CARROCERIA[4]}</title></polygon>
+    <rect class="zona dano-${danosDiagrama[5]}" data-zona="5" x="75" y="354" width="150" height="92" rx="6"><title>${ZONAS_CARROCERIA[5]}</title></rect>
+    <rect class="zona dano-${danosDiagrama[6]}" data-zona="6" x="75" y="450" width="150" height="26" rx="12"><title>${ZONAS_CARROCERIA[6]}</title></rect>
+    <rect class="zona dano-${danosDiagrama[7]}" data-zona="7" x="47" y="52" width="25" height="94" rx="5"><title>${ZONAS_CARROCERIA[7]}</title></rect>
+    <rect class="zona dano-${danosDiagrama[8]}" data-zona="8" x="47" y="150" width="25" height="98" rx="5"><title>${ZONAS_CARROCERIA[8]}</title></rect>
+    <rect class="zona dano-${danosDiagrama[9]}" data-zona="9" x="47" y="252" width="25" height="98" rx="5"><title>${ZONAS_CARROCERIA[9]}</title></rect>
+    <rect class="zona dano-${danosDiagrama[10]}" data-zona="10" x="47" y="354" width="25" height="92" rx="5"><title>${ZONAS_CARROCERIA[10]}</title></rect>
+    <rect class="zona dano-${danosDiagrama[11]}" data-zona="11" x="228" y="52" width="25" height="94" rx="5"><title>${ZONAS_CARROCERIA[11]}</title></rect>
+    <rect class="zona dano-${danosDiagrama[12]}" data-zona="12" x="228" y="150" width="25" height="98" rx="5"><title>${ZONAS_CARROCERIA[12]}</title></rect>
+    <rect class="zona dano-${danosDiagrama[13]}" data-zona="13" x="228" y="252" width="25" height="98" rx="5"><title>${ZONAS_CARROCERIA[13]}</title></rect>
+    <rect class="zona dano-${danosDiagrama[14]}" data-zona="14" x="228" y="354" width="25" height="92" rx="5"><title>${ZONAS_CARROCERIA[14]}</title></rect>
+    <rect class="zona dano-${danosDiagrama[15]}" data-zona="15" x="18" y="158" width="27" height="16" rx="6"><title>${ZONAS_CARROCERIA[15]}</title></rect>
+    <rect class="zona dano-${danosDiagrama[16]}" data-zona="16" x="255" y="158" width="27" height="16" rx="6"><title>${ZONAS_CARROCERIA[16]}</title></rect>
+</svg>
+<ul class="leyenda" aria-label="Significado de los colores">
+    <c:forEach var="tipoLeyenda" items="${TIPOS_DANO}" varStatus="posLeyenda">
+        <li><span class="muestra dano-${posLeyenda.index}"></span>${tipoLeyenda}</li>
+    </c:forEach>
+</ul>

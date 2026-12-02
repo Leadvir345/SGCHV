@@ -1,0 +1,29 @@
+<%-- Historial del vehículo: recorre la pila del tope al fondo (usa historial y marcarTope) --%>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<c:choose>
+    <c:when test="${empty historial}">
+        <p class="vacio">Sin servicios anteriores registrados.</p>
+    </c:when>
+    <c:otherwise>
+        <ol class="linea-tiempo">
+            <c:forEach var="visita" items="${historial}" varStatus="posVisita">
+                <c:url var="urlVisita" value="${sessionScope.usuario.administrador ? '/admin/ordenes/ver' : '/mecanico/orden'}">
+                    <c:param name="folio" value="${visita.folio}"/>
+                </c:url>
+                <li class="evento ${posVisita.first and marcarTope ? 'evento-tope' : ''}">
+                    <div class="evento-cabecera">
+                        <c:if test="${posVisita.first and marcarTope}"><span class="etiqueta-tope">Tope · más reciente</span></c:if>
+                        <a href="${urlVisita}">${visita.folio}</a>
+                        <span class="insignia insignia-${visita.estado.claseCss}">${visita.estado.etiqueta}</span>
+                        <span class="evento-fecha">${visita.hojaIngreso.fechaIngresoTexto} · ${visita.hojaIngreso.kilometrajeTexto}</span>
+                    </div>
+                    <p><strong>Falla reportada:</strong> <span class="texto-largo"><c:out value="${visita.fallaReportada}"/></span></p>
+                    <c:if test="${not empty visita.trabajoRealizado}">
+                        <p><strong>Trabajo realizado:</strong> <span class="texto-largo"><c:out value="${visita.trabajoRealizado}"/></span></p>
+                        <p class="evento-meta">Mecánico: <c:out value="${visita.nombreMecanico}"/> · Terminó: ${visita.fechaTerminoTexto}</p>
+                    </c:if>
+                </li>
+            </c:forEach>
+        </ol>
+    </c:otherwise>
+</c:choose>

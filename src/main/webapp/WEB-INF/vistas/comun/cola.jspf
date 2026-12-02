@@ -1,0 +1,35 @@
+<%-- Cola de espera: muestra el arreglo "cola" del frente al final --%>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<c:choose>
+    <c:when test="${empty cola}">
+        <p class="vacio">No hay vehículos esperando: la cola está vacía.</p>
+    </c:when>
+    <c:otherwise>
+        <div class="cola-extremos" aria-hidden="true">
+            <span>&larr; Frente: sale primero</span>
+            <span>Final: entró al último &rarr;</span>
+        </div>
+        <ol class="cola-visual">
+            <c:forEach var="ordenCola" items="${cola}" varStatus="posCola">
+                <c:url var="urlOrdenCola" value="${sessionScope.usuario.administrador ? '/admin/ordenes/ver' : '/mecanico/orden'}">
+                    <c:param name="folio" value="${ordenCola.folio}"/>
+                </c:url>
+                <li>
+                    <a class="ticket ${posCola.first ? 'ticket-frente' : ''}" href="${urlOrdenCola}">
+                        <span class="ticket-posicion">
+                            <c:choose>
+                                <c:when test="${posCola.first}">1 · Frente (sigue)</c:when>
+                                <c:otherwise>${posCola.count} · En espera</c:otherwise>
+                            </c:choose>
+                        </span>
+                        <span class="ticket-folio">${ordenCola.folio}</span>
+                        <span><c:out value="${ordenCola.vehiculo.descripcion}"/></span>
+                        <span class="placas placas-chica"><c:out value="${ordenCola.vehiculo.placas}"/></span>
+                        <span class="ticket-falla"><c:out value="${ordenCola.fallaReportada}"/></span>
+                        <span class="ticket-hora">Llegó: ${ordenCola.hojaIngreso.fechaIngresoTexto}</span>
+                    </a>
+                </li>
+            </c:forEach>
+        </ol>
+    </c:otherwise>
+</c:choose>

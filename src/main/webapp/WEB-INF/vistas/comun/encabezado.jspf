@@ -1,0 +1,65 @@
+<%-- Encabezado común de todas las páginas (usa las variables titulo y menu) --%>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<c:set var="usuarioSesion" value="${sessionScope.usuario}"/>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><c:out value="${titulo}"/> · SGCHV</title>
+    <link rel="stylesheet" href="${ctx}/css/estilos.css">
+</head>
+<body>
+<header class="barra">
+    <div class="barra-contenido">
+        <a class="marca" href="${ctx}/">
+            <span class="marca-logo">SG</span>
+            <span class="marca-texto"><strong>SGCHV</strong><small>Historial vehicular</small></span>
+        </a>
+        <c:if test="${not empty usuarioSesion}">
+            <nav class="menu" aria-label="Menú principal">
+                <c:choose>
+                    <c:when test="${usuarioSesion.administrador}">
+                        <a href="${ctx}/admin/inicio" class="${menu eq 'inicio' ? 'activo' : ''}">Inicio</a>
+                        <a href="${ctx}/admin/clientes" class="${menu eq 'clientes' ? 'activo' : ''}">Clientes</a>
+                        <a href="${ctx}/admin/ordenes" class="${menu eq 'ordenes' ? 'activo' : ''}">Órdenes</a>
+                    </c:when>
+                    <c:otherwise>
+                        <a href="${ctx}/mecanico/inicio" class="${menu eq 'mecanico' ? 'activo' : ''}">Mi tablero</a>
+                    </c:otherwise>
+                </c:choose>
+            </nav>
+            <c:if test="${usuarioSesion.administrador}">
+                <form class="buscador" action="${ctx}/admin/buscar" method="get" role="search">
+                    <input type="search" name="q" placeholder="ID de cliente, placas o folio" aria-label="Buscar expediente">
+                    <button type="submit">Buscar</button>
+                </form>
+            </c:if>
+            <div class="usuario">
+                <div class="usuario-datos">
+                    <strong><c:out value="${usuarioSesion.nombre}"/></strong>
+                    <small><c:out value="${usuarioSesion.puesto}"/></small>
+                </div>
+                <a class="boton boton-claro" href="${ctx}/logout">Salir</a>
+            </div>
+        </c:if>
+    </div>
+</header>
+<main class="contenido">
+<c:if test="${not empty sessionScope.aviso}">
+    <div class="alerta alerta-${sessionScope.avisoTipo}" role="status"><c:out value="${sessionScope.aviso}"/></div>
+    <c:remove var="aviso" scope="session"/>
+    <c:remove var="avisoTipo" scope="session"/>
+</c:if>
+<c:if test="${not empty errores}">
+    <div class="alerta alerta-error" role="alert">
+        <strong>Revisa lo siguiente:</strong>
+        <ul>
+            <c:forEach var="mensajeError" items="${errores}">
+                <li><c:out value="${mensajeError}"/></li>
+            </c:forEach>
+        </ul>
+    </div>
+</c:if>
