@@ -17,11 +17,15 @@ public class VerOrdenServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        // Paso 1: Buscar la orden por su folio (se recorre la LISTA ENLAZADA de órdenes)
         OrdenTrabajo orden = Taller.buscarOrdenPorFolio(request.getParameter("folio"));
         if (orden == null) {
             response.sendError(404, "No existe una orden con ese folio.");
             return;
         }
+
+        // Paso 2: Enviar al JSP la orden, el dueño del vehículo y el lugar de la orden en la COLA FIFO
+        // (posicionEnCola: 1 = la siguiente en salir; -1 si ya no está en la cola)
         request.setAttribute("orden", orden);
         request.setAttribute("dueno", Taller.buscarClientePorId(orden.getVehiculo().getIdCliente()));
         request.setAttribute("posicionEnCola", Taller.posicionEnCola(orden));

@@ -13,7 +13,8 @@ public class LogoutServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        request.getSession().invalidate(); // se borra la sesión (y con ella el usuario)
+        // Se borra la sesión (y con ella el usuario) y se regresa al login con el aviso de que salió
+        request.getSession().invalidate();
         response.sendRedirect(request.getContextPath() + "/login?salio=1");
     }
 }

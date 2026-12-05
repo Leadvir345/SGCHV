@@ -16,6 +16,13 @@ public class PanelServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        // Se envían al JSP los datos del panel:
+        //   - totalClientes:   tamaño de la LISTA ENLAZADA de clientes
+        //   - totalVehiculos:  suma de las LISTAS (garajes) de cada cliente
+        //   - cola:            COLA FIFO de órdenes que esperan a un mecánico (del frente al final)
+        //   - enProceso:       órdenes que algún mecánico está atendiendo
+        //   - totalTerminadas: cuántas órdenes se han terminado (null = de todos los mecánicos)
+        //   - ultimasOrdenes:  los 5 ingresos más recientes (con una PILA LIFO: lo último que entró sale primero)
         request.setAttribute("totalClientes", Taller.clientes.tamanio());
         request.setAttribute("totalVehiculos", Taller.contarVehiculos());
         request.setAttribute("cola", Taller.colaPendientes.aArreglo());

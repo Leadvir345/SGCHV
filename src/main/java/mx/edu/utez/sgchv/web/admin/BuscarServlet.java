@@ -19,15 +19,23 @@ public class BuscarServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        // Paso 1: Leer lo que se escribió en el buscador
         String texto = request.getParameter("q");
         String inicio = request.getContextPath();
-        if (texto == null || texto.trim().isEmpty()) {
+
+        // Paso 2: Si no escribió nada, se manda a la lista de clientes
+        if (texto == null) {
             response.sendRedirect(inicio + "/admin/clientes");
             return;
         }
-        texto = texto.trim();
+        texto = texto.trim(); // se quitan los espacios de los lados
+        if (texto.isEmpty()) {
+            response.sendRedirect(inicio + "/admin/clientes");
+            return;
+        }
 
-        // 1) ¿Es un folio de orden? (solo si empieza con "OT")
+        // Paso 3: ¿Es un folio de orden? (solo si empieza con "OT")
+        // Se busca en la LISTA ENLAZADA de órdenes
         if (texto.toUpperCase().startsWith("OT")) {
             OrdenTrabajo orden = Taller.buscarOrdenPorFolio(texto);
             if (orden != null) {
@@ -36,21 +44,22 @@ public class BuscarServlet extends HttpServlet {
             }
         }
 
-        // 2) ¿Es un ID de cliente? (búsqueda binaria)
+        // Paso 4: ¿Es un ID de cliente? (búsqueda binaria sobre la LISTA ENLAZADA de clientes)
         Cliente cliente = Taller.buscarClientePorId(texto);
         if (cliente != null) {
             response.sendRedirect(inicio + "/admin/clientes/ver?id=" + cliente.getId());
             return;
         }
 
-        // 3) ¿Son placas?
+        // Paso 5: ¿Son placas? (se recorre la LISTA de clientes y la LISTA de vehículos de cada uno)
         Vehiculo vehiculo = Taller.buscarVehiculoPorPlacas(texto);
         if (vehiculo != null) {
             response.sendRedirect(inicio + "/admin/vehiculos/ver?placas=" + vehiculo.getPlacas());
             return;
         }
 
-        // 4) Si no fue nada de lo anterior, se busca por nombre en la lista de clientes
+        // Paso 6: Si no fue nada de lo anterior, se busca por nombre en la lista de clientes.
+        // URLEncoder convierte espacios y acentos a un formato que se puede poner en la dirección web.
         response.sendRedirect(inicio + "/admin/clientes?q=" + URLEncoder.encode(texto, StandardCharsets.UTF_8));
     }
 }

@@ -61,7 +61,7 @@ public class Taller {
     public static Cliente registrarCliente(String nombre, String direccion, String codigoPostal,
                                            String celular, String emergencia, String fecha) {
         contadorClientes++;
-        String id = "CLI-" + String.format("%04d", contadorClientes); // %04d = número con 4 dígitos: CLI-0005
+        String id = "CLI-" + cuatroDigitos(contadorClientes); // por ejemplo CLI-0005
         Cliente cliente = new Cliente(id, nombre, direccion, codigoPostal, formatoTelefono(celular),
                 formatoTelefono(emergencia), fecha);
         clientes.agregar(cliente); // se agrega al final, por eso la lista queda ordenada por ID
@@ -113,9 +113,21 @@ public class Taller {
         Nodo<Cliente> aux = clientes.getCabeza();
         while (aux != null) {
             Cliente cliente = aux.getDato();
-            boolean coincide = Algoritmos.quitarAcentos(cliente.getNombreCompleto()).contains(buscado)
-                    || cliente.getId().toLowerCase().contains(buscado)
-                    || soloNumeros(cliente.getTelefonoCelular()).contains(buscado);
+
+            // El cliente coincide si el texto buscado aparece en su nombre, en su ID o en su celular
+            String nombre = Algoritmos.quitarAcentos(cliente.getNombreCompleto());
+            String id = cliente.getId().toLowerCase();
+            String celular = soloNumeros(cliente.getTelefonoCelular());
+
+            boolean coincide = false;
+            if (nombre.contains(buscado)) {
+                coincide = true;
+            } else if (id.contains(buscado)) {
+                coincide = true;
+            } else if (celular.contains(buscado)) {
+                coincide = true;
+            }
+
             if (coincide) {
                 encontrados.agregar(cliente);
             }
@@ -132,9 +144,16 @@ public class Taller {
         if (texto == null) {
             return ""; // no llegó nada
         }
-        String numero = texto.toUpperCase().replace("CLI", "").replace("-", "").replace(" ", "");
+        // Se quitan las letras "CLI", los guiones y los espacios para quedarnos solo con el número
+        String numero = texto.toUpperCase();
+        numero = numero.replace("CLI", "");
+        numero = numero.replace("-", "");
+        numero = numero.replace(" ", "");
+
+        // Integer.parseInt lanza un error (excepción) si el texto no es un número; aquí lo atrapamos
         try {
-            return "CLI-" + String.format("%04d", Integer.parseInt(numero));
+            int valor = Integer.parseInt(numero);
+            return "CLI-" + cuatroDigitos(valor);
         } catch (NumberFormatException e) {
             return ""; // no era un número
         }
@@ -221,27 +240,29 @@ public class Taller {
     // ===================== CHECK-IN Y ÓRDENES =====================
 
     // Registra la llegada del vehículo: crea la orden y la guarda en TRES estructuras (pila, cola y lista)
-    public static OrdenTrabajo registrarIngreso(Vehiculo vehiculo, String falla, HojaIngreso hoja) {
+    public static OrdenTrabajo registrarIngreso(Vehiculo vehiculoQueLlega, String fallaReportadaPorCliente,
+                                                HojaIngreso hojaDeInspeccion) {
         contadorOrdenes++;
-        String folio = "OT-" + String.format("%04d", contadorOrdenes);
-        OrdenTrabajo orden = new OrdenTrabajo(folio, vehiculo, falla, hoja);
+        String folioNuevo = "OT-" + cuatroDigitos(contadorOrdenes); // por ejemplo OT-0012
+        OrdenTrabajo ordenNueva = new OrdenTrabajo(folioNuevo, vehiculoQueLlega, fallaReportadaPorCliente,
+                hojaDeInspeccion);
 
-        vehiculo.getHistorial().apilar(orden); // PILA: la visita nueva queda hasta arriba del historial
-        colaPendientes.encolar(orden);         // COLA: la orden se forma al final de la fila
-        ordenes.agregar(orden);                // LISTA: registro de todas las órdenes
+        vehiculoQueLlega.getHistorial().apilar(ordenNueva); // PILA: la visita nueva queda hasta arriba del historial
+        colaPendientes.encolar(ordenNueva);                 // COLA: la orden se forma al final de la fila
+        ordenes.agregar(ordenNueva);                        // LISTA: registro de todas las órdenes
         guardar();
-        return orden;
+        return ordenNueva;
     }
 
     // Busca una orden por folio recorriendo la lista (búsqueda lineal); acepta "OT-0007", "ot-7" o "7"
-    public static OrdenTrabajo buscarOrdenPorFolio(String texto) {
-        String folio = formatoFolio(texto);
-        Nodo<OrdenTrabajo> aux = ordenes.getCabeza();
-        while (aux != null) {
-            if (aux.getDato().getFolio().equals(folio)) {
-                return aux.getDato();
+    public static OrdenTrabajo buscarOrdenPorFolio(String textoEscrito) {
+        String folioBuscado = formatoFolio(textoEscrito);
+        Nodo<OrdenTrabajo> nodoActual = ordenes.getCabeza();
+        while (nodoActual != null) {
+            if (nodoActual.getDato().getFolio().equals(folioBuscado)) {
+                return nodoActual.getDato();
             }
-            aux = aux.getSiguiente();
+            nodoActual = nodoActual.getSiguiente();
         }
         return null;
     }
@@ -251,24 +272,31 @@ public class Taller {
         if (texto == null) {
             return ""; // no llegó nada
         }
-        String numero = texto.toUpperCase().replace("OT", "").replace("-", "").replace(" ", "");
+        // Se quitan las letras "OT", los guiones y los espacios para quedarnos solo con el número
+        String numero = texto.toUpperCase();
+        numero = numero.replace("OT", "");
+        numero = numero.replace("-", "");
+        numero = numero.replace(" ", "");
+
+        // Integer.parseInt lanza un error (excepción) si el texto no es un número; aquí lo atrapamos
         try {
-            return "OT-" + String.format("%04d", Integer.parseInt(numero));
+            int valor = Integer.parseInt(numero);
+            return "OT-" + cuatroDigitos(valor);
         } catch (NumberFormatException e) {
             return ""; // no era un número
         }
     }
 
     // Lugar de una orden en la cola (1 = la siguiente en salir; -1 si no está en la cola)
-    public static int posicionEnCola(OrdenTrabajo orden) {
-        int posicion = 1;
-        Nodo<OrdenTrabajo> aux = colaPendientes.getFrente();
-        while (aux != null) {
-            if (aux.getDato() == orden) {
-                return posicion;
+    public static int posicionEnCola(OrdenTrabajo ordenBuscada) {
+        int posicionActual = 1;
+        Nodo<OrdenTrabajo> nodoActual = colaPendientes.getFrente();
+        while (nodoActual != null) {
+            if (nodoActual.getDato() == ordenBuscada) {
+                return posicionActual;
             }
-            posicion++;
-            aux = aux.getSiguiente();
+            posicionActual++;
+            nodoActual = nodoActual.getSiguiente();
         }
         return -1;
     }
@@ -276,28 +304,29 @@ public class Taller {
     // ===================== MECÁNICO =====================
 
     // El mecánico toma la orden del frente de la cola (la del auto que llegó primero)
-    public static OrdenTrabajo tomarSiguienteOrden(Usuario mecanico, String fecha) {
-        OrdenTrabajo orden = colaPendientes.desencolar(); // COLA: sale el primero de la fila
-        orden.iniciar(mecanico.getUsuario(), mecanico.getNombre(), fecha);
+    public static OrdenTrabajo tomarSiguienteOrden(Usuario mecanicoQueLaToma, String fechaDeInicio) {
+        OrdenTrabajo ordenDelFrente = colaPendientes.desencolar(); // COLA: sale el primero de la fila
+        ordenDelFrente.iniciar(mecanicoQueLaToma.getUsuario(), mecanicoQueLaToma.getNombre(), fechaDeInicio);
         guardar();
-        return orden;
+        return ordenDelFrente;
     }
 
     // El mecánico termina su orden; como la orden ya está en la PILA del vehículo, queda en su historial
-    public static void terminarOrden(OrdenTrabajo orden, String trabajoRealizado, String fecha) {
-        orden.terminar(trabajoRealizado, fecha);
+    public static void terminarOrden(OrdenTrabajo ordenATerminar, String descripcionDelTrabajoRealizado,
+                                     String fechaDeTermino) {
+        ordenATerminar.terminar(descripcionDelTrabajoRealizado, fechaDeTermino);
         guardar();
     }
 
     // Orden que está atendiendo el mecánico (null si no tiene ninguna)
     public static OrdenTrabajo ordenEnProcesoDe(String usuarioMecanico) {
-        Nodo<OrdenTrabajo> aux = ordenes.getCabeza();
-        while (aux != null) {
-            OrdenTrabajo orden = aux.getDato();
-            if (orden.isEnProceso() && orden.getUsuarioMecanico().equals(usuarioMecanico)) {
-                return orden;
+        Nodo<OrdenTrabajo> nodoActual = ordenes.getCabeza();
+        while (nodoActual != null) {
+            OrdenTrabajo ordenRevisada = nodoActual.getDato();
+            if (ordenRevisada.isEnProceso() && ordenRevisada.getUsuarioMecanico().equals(usuarioMecanico)) {
+                return ordenRevisada;
             }
-            aux = aux.getSiguiente();
+            nodoActual = nodoActual.getSiguiente();
         }
         return null;
     }
@@ -324,7 +353,15 @@ public class Taller {
         Nodo<OrdenTrabajo> aux = ordenes.getCabeza();
         while (aux != null) {
             OrdenTrabajo orden = aux.getDato();
-            boolean esDelMecanico = usuarioMecanico == null || usuarioMecanico.equals(orden.getUsuarioMecanico());
+
+            // ¿La orden es del mecánico que pedimos? (si no pedimos ninguno, sirven todas)
+            boolean esDelMecanico;
+            if (usuarioMecanico == null) {
+                esDelMecanico = true;
+            } else {
+                esDelMecanico = usuarioMecanico.equals(orden.getUsuarioMecanico());
+            }
+
             if (orden.isTerminada() && esDelMecanico) {
                 pila.apilar(orden);
             }
@@ -352,20 +389,20 @@ public class Taller {
     }
 
     // Visitas anteriores a una orden: las que están DEBAJO de ella en la pila del historial
-    public static Object[] historialAnterior(OrdenTrabajo orden) {
-        ListaEnlazada<OrdenTrabajo> anteriores = new ListaEnlazada<>();
-        Nodo<OrdenTrabajo> aux = orden.getVehiculo().getHistorial().getTope();
-        boolean yaPaso = false; // se vuelve true cuando ya pasamos por la orden actual
-        while (aux != null) {
-            if (yaPaso) {
-                anteriores.agregar(aux.getDato());
+    public static Object[] historialAnterior(OrdenTrabajo ordenActual) {
+        ListaEnlazada<OrdenTrabajo> visitasAnterioresDelVehiculo = new ListaEnlazada<>();
+        Nodo<OrdenTrabajo> nodoActual = ordenActual.getVehiculo().getHistorial().getTope();
+        boolean yaSeEncontroLaOrdenActual = false; // se vuelve true cuando ya pasamos por la orden actual
+        while (nodoActual != null) {
+            if (yaSeEncontroLaOrdenActual) {
+                visitasAnterioresDelVehiculo.agregar(nodoActual.getDato());
             }
-            if (aux.getDato() == orden) {
-                yaPaso = true;
+            if (nodoActual.getDato() == ordenActual) {
+                yaSeEncontroLaOrdenActual = true;
             }
-            aux = aux.getSiguiente();
+            nodoActual = nodoActual.getSiguiente();
         }
-        return anteriores.aArreglo();
+        return visitasAnterioresDelVehiculo.aArreglo();
     }
 
     // ===================== AYUDANTES =====================
@@ -384,8 +421,16 @@ public class Taller {
 
     // Deja un teléfono de 10 dígitos con el formato "777 123 4567"
     public static String formatoTelefono(String texto) {
-        String n = soloNumeros(texto);
-        return n.substring(0, 3) + " " + n.substring(3, 6) + " " + n.substring(6);
+        String numeros = soloNumeros(texto);
+        String lada = numeros.substring(0, 3);         // posiciones 0 a 2: "777"
+        String parteMedia = numeros.substring(3, 6);   // posiciones 3 a 5: "123"
+        String parteFinal = numeros.substring(6);      // de la posición 6 al final: "4567"
+        return lada + " " + parteMedia + " " + parteFinal;
+    }
+
+    // Escribe un número con 4 dígitos, rellenando con ceros a la izquierda: 5 -> "0005", 123 -> "0123"
+    public static String cuatroDigitos(int numero) {
+        return String.format("%04d", numero);
     }
 
     // Fecha de hoy, por ejemplo "20/11/2026"
@@ -403,7 +448,9 @@ public class Taller {
     // Guarda las estructuras en el archivo (se llama después de cada cambio)
     public static void guardar() {
         archivo.getParentFile().mkdirs(); // crea la carpeta si no existe
-        // try con recursos: el archivo se cierra solo al terminar
+
+        // "try con recursos": lo que se abre dentro de los paréntesis se cierra solo al terminar.
+        // Se escriben los datos en este orden; cargar() los debe leer en el MISMO orden.
         try (ObjectOutputStream salida = new ObjectOutputStream(new FileOutputStream(archivo))) {
             salida.writeObject(clientes);
             salida.writeObject(ordenes);
@@ -417,6 +464,7 @@ public class Taller {
 
     // Lee las estructuras del archivo, en el mismo orden en que se guardaron.
     // Regresa false si el archivo no existe o no se pudo leer.
+    // @SuppressWarnings("unchecked") solo oculta el aviso del compilador por los "(ListaEnlazada<Cliente>)".
     @SuppressWarnings("unchecked")
     public static boolean cargar() {
         if (!archivo.exists()) {

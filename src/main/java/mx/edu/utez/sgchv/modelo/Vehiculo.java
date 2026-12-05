@@ -88,7 +88,8 @@ public class Vehiculo implements Serializable {
 
     // El auto sigue en el taller si su última visita no ha terminado
     public boolean isEnTaller() {
-        OrdenTrabajo ultima = historial.verTope();
-        return ultima != null && !ultima.isTerminada();
+        OrdenTrabajo visitaMasReciente = historial.verTope();
+        boolean tieneVisitas = visitaMasReciente != null;
+        return tieneVisitas && !visitaMasReciente.isTerminada();
     }
 }

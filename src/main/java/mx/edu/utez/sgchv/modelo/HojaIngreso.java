@@ -10,14 +10,14 @@ import java.io.Serializable;
 public class HojaIngreso implements Serializable {
 
     private int kilometraje;
-    private int nivelCombustible;         // posición en NIVELES_COMBUSTIBLE (0 = reserva ... 4 = lleno)
-    private boolean[] sistemasFuncionan;  // paralelo a SISTEMAS (true = funciona)
-    private boolean[] testigosEncendidos; // paralelo a TESTIGOS (true = encendido)
-    private int[] danosCarroceria;        // paralelo a ZONAS_CARROCERIA (el valor es la posición en TIPOS_DANO)
-    private int[] estadoNeumaticos;       // paralelo a NEUMATICOS (el valor es la posición en ESTADOS_NEUMATICO)
+    private int nivelCombustible;
+    private boolean[] sistemasFuncionan;
+    private boolean[] testigosEncendidos;
+    private int[] danosCarroceria;
+    private int[] estadoNeumaticos;
     private String observaciones;
-    private String fechaIngreso;          // por ejemplo "20/11/2026 14:35"
-    private String registradoPor;         // quién recibió el vehículo
+    private String fechaIngreso;
+    private String registradoPor;
 
     public HojaIngreso(int kilometraje, int nivelCombustible, boolean[] sistemasFuncionan,
                        boolean[] testigosEncendidos, int[] danosCarroceria, int[] estadoNeumaticos,

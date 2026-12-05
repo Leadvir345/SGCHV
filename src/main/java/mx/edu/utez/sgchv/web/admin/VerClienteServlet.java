@@ -17,13 +17,17 @@ public class VerClienteServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        Cliente cliente = Taller.buscarClientePorId(request.getParameter("id")); // búsqueda binaria
+        // Paso 1: Buscar al cliente por su ID (búsqueda binaria sobre la LISTA ENLAZADA de clientes)
+        Cliente cliente = Taller.buscarClientePorId(request.getParameter("id"));
         if (cliente == null) {
             response.sendError(404, "No existe un cliente con ese ID.");
             return;
         }
+
+        // Paso 2: Enviar los datos al JSP.
+        // Su garaje virtual es una LISTA ENLAZADA de vehículos; se copia a un arreglo para el JSP
         request.setAttribute("cliente", cliente);
-        request.setAttribute("vehiculos", cliente.getVehiculos().aArreglo()); // LISTA del garaje virtual
+        request.setAttribute("vehiculos", cliente.getVehiculos().aArreglo());
         request.getRequestDispatcher("/WEB-INF/vistas/admin/cliente-detalle.jsp").forward(request, response);
     }
 }

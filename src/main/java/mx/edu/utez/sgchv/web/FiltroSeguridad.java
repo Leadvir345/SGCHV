@@ -15,26 +15,29 @@ import java.io.IOException;
 public class FiltroSeguridad extends HttpFilter {
 
     @Override
-    protected void doFilter(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+    protected void doFilter(HttpServletRequest request, HttpServletResponse response, FilterChain cadenaDeFiltros)
             throws IOException, ServletException {
-        Usuario usuario = (Usuario) request.getSession().getAttribute("usuario");
 
-        // No ha iniciado sesión: se manda al login
-        if (usuario == null) {
+        Usuario usuarioConSesionIniciada = (Usuario) request.getSession().getAttribute("usuario");
+
+        if (usuarioConSesionIniciada == null) {
             response.sendRedirect(request.getContextPath() + "/login");
             return;
         }
 
         // Un mecánico no puede entrar a /admin y un administrador no puede entrar a /mecanico
-        String ruta = request.getServletPath();
-        boolean sinPermiso = (ruta.startsWith("/admin") && !usuario.isAdministrador())
-                || (ruta.startsWith("/mecanico") && !usuario.isMecanico());
-        if (sinPermiso) {
-            response.sendError(403, "Tu perfil (" + usuario.getPuesto() + ") no tiene permiso para entrar a esta sección.");
+        String rutaSolicitada = request.getServletPath();
+        boolean esSeccionAdmin = rutaSolicitada.startsWith("/admin");
+        boolean esSeccionMecanico = rutaSolicitada.startsWith("/mecanico");
+        boolean noTienePermiso = (esSeccionAdmin && !usuarioConSesionIniciada.isAdministrador())
+                || (esSeccionMecanico && !usuarioConSesionIniciada.isMecanico());
+
+        if (noTienePermiso) {
+            response.sendError(403, "Tu perfil (" + usuarioConSesionIniciada.getPuesto() + ") no tiene permiso para entrar a esta sección.");
             return;
         }
 
         response.setHeader("Cache-Control", "no-store"); // el navegador no guarda copias de estas páginas
-        chain.doFilter(request, response);               // todo bien: continúa al servlet
+        cadenaDeFiltros.doFilter(request, response);     // todo bien: continúa al servlet
     }
 }

@@ -13,22 +13,22 @@ import mx.edu.utez.sgchv.servicio.Taller;
 public class InicioAplicacion implements ServletContextListener {
 
     @Override
-    public void contextInitialized(ServletContextEvent evento) {
+    public void contextInitialized(ServletContextEvent eventoDeArranque) {
         // Se leen los datos del archivo; si no existe (o no se puede leer) se cargan los datos de ejemplo
-        boolean seCargo = Taller.cargar();
-        if (!seCargo) {
+        boolean seCargaronDatosGuardados = Taller.cargar();
+        if (!seCargaronDatosGuardados) {
             DatosDeEjemplo.cargar();
         }
 
         // Los catálogos (arreglos) quedan disponibles para todas las páginas: ${SISTEMAS}, ${TESTIGOS}, ...
-        ServletContext aplicacion = evento.getServletContext();
-        aplicacion.setAttribute("TRANSMISIONES", Catalogos.TRANSMISIONES);
-        aplicacion.setAttribute("NIVELES_COMBUSTIBLE", Catalogos.NIVELES_COMBUSTIBLE);
-        aplicacion.setAttribute("SISTEMAS", Catalogos.SISTEMAS);
-        aplicacion.setAttribute("TESTIGOS", Catalogos.TESTIGOS);
-        aplicacion.setAttribute("ZONAS_CARROCERIA", Catalogos.ZONAS_CARROCERIA);
-        aplicacion.setAttribute("TIPOS_DANO", Catalogos.TIPOS_DANO);
-        aplicacion.setAttribute("NEUMATICOS", Catalogos.NEUMATICOS);
-        aplicacion.setAttribute("ESTADOS_NEUMATICO", Catalogos.ESTADOS_NEUMATICO);
+        ServletContext contextoDeLaApp = eventoDeArranque.getServletContext();
+        contextoDeLaApp.setAttribute("TRANSMISIONES", Catalogos.TRANSMISIONES);
+        contextoDeLaApp.setAttribute("NIVELES_COMBUSTIBLE", Catalogos.NIVELES_COMBUSTIBLE);
+        contextoDeLaApp.setAttribute("SISTEMAS", Catalogos.SISTEMAS);
+        contextoDeLaApp.setAttribute("TESTIGOS", Catalogos.TESTIGOS);
+        contextoDeLaApp.setAttribute("ZONAS_CARROCERIA", Catalogos.ZONAS_CARROCERIA);
+        contextoDeLaApp.setAttribute("TIPOS_DANO", Catalogos.TIPOS_DANO);
+        contextoDeLaApp.setAttribute("NEUMATICOS", Catalogos.NEUMATICOS);
+        contextoDeLaApp.setAttribute("ESTADOS_NEUMATICO", Catalogos.ESTADOS_NEUMATICO);
     }
 }

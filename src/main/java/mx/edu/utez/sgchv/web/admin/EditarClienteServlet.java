@@ -5,6 +5,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import mx.edu.utez.sgchv.modelo.Cliente;
 import mx.edu.utez.sgchv.servicio.Taller;
 
@@ -18,11 +19,14 @@ public class EditarClienteServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        // Paso 1: Buscar al cliente por su ID (búsqueda binaria sobre la LISTA ENLAZADA de clientes)
         Cliente cliente = Taller.buscarClientePorId(request.getParameter("id"));
         if (cliente == null) {
             response.sendError(404, "No existe ese cliente.");
             return;
         }
+
+        // Paso 2: Enviar los datos actuales al formulario
         request.setAttribute("cliente", cliente);
         request.setAttribute("esEdicion", true);
         request.getRequestDispatcher("/WEB-INF/vistas/admin/cliente-form.jsp").forward(request, response);
@@ -32,18 +36,22 @@ public class EditarClienteServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        // Paso 1: Buscar al cliente y validar que exista
         Cliente cliente = Taller.buscarClientePorId(request.getParameter("id"));
         if (cliente == null) {
             response.sendError(404, "No existe ese cliente.");
             return;
         }
+
+        // Paso 2: Leer los datos del formulario (quitando los espacios de los lados)
         String nombre = request.getParameter("nombreCompleto").trim();
         String direccion = request.getParameter("direccion").trim();
         String codigoPostal = request.getParameter("codigoPostal").trim();
         String celular = request.getParameter("telefonoCelular").trim();
         String emergencia = request.getParameter("telefonoEmergencia").trim();
 
-        // Si algo está mal se regresa al formulario con lo que escribió y el mensaje de error
+        // Paso 3: Validar los datos. Si algo está mal, se regresa al formulario con lo que escribió
+        // (se manda un cliente temporal que NO se guarda, solo para volver a llenar el formulario)
         String error = Taller.validarCliente(nombre, celular, emergencia);
         if (error != null) {
             request.setAttribute("error", error);
@@ -54,9 +62,14 @@ public class EditarClienteServlet extends HttpServlet {
             return;
         }
 
+        // Paso 4: Actualizar el cliente. Es el mismo objeto que está en la LISTA ENLAZADA de clientes,
+        // por eso no hay que volver a agregarlo: solo se cambian sus datos
         Taller.actualizarCliente(cliente, nombre, direccion, codigoPostal, celular, emergencia);
-        request.getSession().setAttribute("aviso", "Se actualizaron los datos del cliente " + cliente.getId() + ".");
-        request.getSession().setAttribute("avisoTipo", "exito");
+
+        // Paso 5: Mensaje de éxito y redirigir al expediente del cliente
+        HttpSession sesion = request.getSession();
+        sesion.setAttribute("aviso", "Se actualizaron los datos del cliente " + cliente.getId() + ".");
+        sesion.setAttribute("avisoTipo", "exito");
         response.sendRedirect(request.getContextPath() + "/admin/clientes/ver?id=" + cliente.getId());
     }
 }

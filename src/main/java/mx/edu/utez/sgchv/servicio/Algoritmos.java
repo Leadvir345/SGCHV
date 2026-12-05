@@ -91,8 +91,14 @@ public class Algoritmos {
 
     // Pasa a minúsculas y quita los acentos, para comparar nombres: "Ángel" -> "angel"
     public static String quitarAcentos(String texto) {
-        return texto.toLowerCase()
-                .replace("á", "a").replace("é", "e").replace("í", "i")
-                .replace("ó", "o").replace("ú", "u").replace("ü", "u").replace("ñ", "n");
+        String resultado = texto.toLowerCase(); // primero todo a minúsculas
+        resultado = resultado.replace("á", "a");
+        resultado = resultado.replace("é", "e");
+        resultado = resultado.replace("í", "i");
+        resultado = resultado.replace("ó", "o");
+        resultado = resultado.replace("ú", "u");
+        resultado = resultado.replace("ü", "u");
+        resultado = resultado.replace("ñ", "n");
+        return resultado;
     }
 }

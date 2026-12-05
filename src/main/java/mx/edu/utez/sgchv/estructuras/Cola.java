@@ -27,13 +27,14 @@ public class Cola<T> implements Serializable {
         if (frente == null) {
             return null;
         }
-        T dato = frente.getDato();
+        T datoQueSale = frente.getDato();
         frente = frente.getSiguiente(); // el segundo pasa a ser el primero
-        if (frente == null) {
-            fin = null;                 // la fila se quedó vacía
+        boolean laFilaQuedoVacia = frente == null;
+        if (laFilaQuedoVacia) {
+            fin = null;
         }
         tamanio--;
-        return dato;
+        return datoQueSale;
     }
 
     // Regresa el primero de la fila sin sacarlo (null si la cola está vacía)

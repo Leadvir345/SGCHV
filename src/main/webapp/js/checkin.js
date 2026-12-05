@@ -20,11 +20,12 @@ function pintarZona(indice, codigo) {
 // Cuenta cuántas zonas tienen daño y lo muestra en "Zonas con daño"
 function actualizarContador() {
     var total = 0;
-    document.querySelectorAll('.select-dano').forEach(function (select) {
-        if (select.value !== '0') {
+    var selects = document.querySelectorAll('.select-dano');
+    for (var i = 0; i < selects.length; i++) {
+        if (selects[i].value !== '0') {
             total++;
         }
-    });
+    }
     document.getElementById('contadorDanos').textContent = total;
 }
 
@@ -42,25 +43,38 @@ function marcarZona(zona) {
     actualizarContador();
 }
 
-// Cada zona responde al clic y al teclado (Enter o espacio)
-diagrama.querySelectorAll('.zona').forEach(function (zona) {
-    zona.setAttribute('tabindex', '0');
-    zona.setAttribute('role', 'button');
+// Prepara una zona del dibujo para que responda al clic y al teclado (Enter o espacio)
+function prepararZona(zona) {
+    zona.setAttribute('tabindex', '0');   // se puede llegar a ella con la tecla Tab
+    zona.setAttribute('role', 'button');  // los lectores de pantalla la anuncian como botón
     zona.addEventListener('click', function () {
         marcarZona(zona);
     });
     zona.addEventListener('keydown', function (evento) {
         if (evento.key === 'Enter' || evento.key === ' ') {
-            evento.preventDefault();
+            evento.preventDefault(); // evita que la página se desplace con la barra espaciadora
             marcarZona(zona);
         }
     });
-});
+}
 
-// Si se cambia un daño desde la lista, también se actualiza el dibujo
-document.querySelectorAll('.select-dano').forEach(function (select) {
+// Prepara una lista desplegable: si se cambia un daño desde la lista, también se actualiza el dibujo
+function prepararSelect(select) {
     select.addEventListener('change', function () {
         pintarZona(select.getAttribute('data-zona'), select.value);
         actualizarContador();
     });
-});
+}
+
+// Se recorren todas las zonas del dibujo.
+// Nota: se usa la función prepararZona para que cada clic recuerde SU propia zona.
+var zonas = diagrama.querySelectorAll('.zona');
+for (var i = 0; i < zonas.length; i++) {
+    prepararZona(zonas[i]);
+}
+
+// Se recorren todas las listas desplegables de daños
+var listasDano = document.querySelectorAll('.select-dano');
+for (var j = 0; j < listasDano.length; j++) {
+    prepararSelect(listasDano[j]);
+}
