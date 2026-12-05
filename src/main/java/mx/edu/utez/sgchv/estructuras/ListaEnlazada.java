@@ -1,100 +1,97 @@
 package mx.edu.utez.sgchv.estructuras;
 
 import java.io.Serializable;
-import java.util.Iterator;
 
-// TAD Lista enlazada simple: guarda los clientes, el garaje virtual de cada cliente y todas las órdenes
-public class ListaEnlazada<T> implements Iterable<T>, Serializable {
-
-    private static final long serialVersionUID = 1L; // versión de la clase (para el archivo de datos)
+// Lista enlazada simple: los nodos van uno tras otro, desde la cabeza hasta el último.
+// Guarda los clientes, el garaje virtual de cada cliente y todas las órdenes.
+public class ListaEnlazada<T> implements Serializable {
 
     private Nodo<T> cabeza; // primer nodo
     private Nodo<T> ultimo; // último nodo
-    private int tamanio;    // cantidad de elementos
+    private int tamanio;    // cuántos elementos hay
 
-    // Agrega un elemento al final
+    // Agrega un elemento al final de la lista
     public void agregar(T dato) {
         Nodo<T> nuevo = new Nodo<>(dato);
-        if (estaVacia()) {
-            cabeza = nuevo;           // es el primer elemento
+        if (cabeza == null) {
+            cabeza = nuevo;             // la lista estaba vacía
         } else {
-            ultimo.siguiente = nuevo; // el último de antes apunta al nuevo
+            ultimo.setSiguiente(nuevo); // el último de antes apunta al nuevo
         }
         ultimo = nuevo;
         tamanio++;
     }
 
-    // Regresa el elemento de una posición (0 = el primero)
-    public T obtener(int indice) {
-        if (indice < 0 || indice >= tamanio) {
-            throw new IndexOutOfBoundsException("La posición " + indice + " no existe en la lista.");
+    // Regresa el elemento de una posición (0 es el primero); null si la posición no existe
+    public T obtener(int posicion) {
+        if (posicion < 0 || posicion >= tamanio) {
+            return null;
         }
-        Nodo<T> actual = cabeza;
-        for (int i = 0; i < indice; i++) {
-            actual = actual.siguiente;
+        Nodo<T> aux = cabeza;
+        for (int i = 0; i < posicion; i++) {
+            aux = aux.getSiguiente();
         }
-        return actual.dato;
+        return aux.getDato();
     }
 
-    // Quita la primera aparición del elemento; regresa true si lo encontró
+    // Quita un elemento de la lista; regresa true si lo encontró
     public boolean eliminar(T dato) {
         Nodo<T> anterior = null;
-        Nodo<T> actual = cabeza;
-        while (actual != null) {
-            if (actual.dato.equals(dato)) {
+        Nodo<T> aux = cabeza;
+        while (aux != null) {
+            if (aux.getDato().equals(dato)) {
                 if (anterior == null) {
-                    cabeza = actual.siguiente;             // se borra el primero
+                    cabeza = aux.getSiguiente();               // era el primero
                 } else {
-                    anterior.siguiente = actual.siguiente; // el anterior se salta al nodo borrado
+                    anterior.setSiguiente(aux.getSiguiente()); // el anterior se salta este nodo
                 }
-                if (actual == ultimo) {
-                    ultimo = anterior;                     // se borró el último
+                if (aux == ultimo) {
+                    ultimo = anterior;                         // era el último
                 }
                 tamanio--;
                 return true;
             }
-            anterior = actual;
-            actual = actual.siguiente;
+            anterior = aux;
+            aux = aux.getSiguiente();
         }
         return false;
     }
 
     // Indica si el elemento está en la lista (búsqueda lineal)
     public boolean contiene(T dato) {
-        Nodo<T> actual = cabeza;
-        while (actual != null) {
-            if (actual.dato.equals(dato)) {
+        Nodo<T> aux = cabeza;
+        while (aux != null) {
+            if (aux.getDato().equals(dato)) {
                 return true;
             }
-            actual = actual.siguiente;
+            aux = aux.getSiguiente();
         }
         return false;
     }
 
-    // Cantidad de elementos
     public int tamanio() {
         return tamanio;
     }
 
-    // Indica si la lista está vacía
     public boolean estaVacia() {
         return tamanio == 0;
     }
 
-    // Copia los elementos a un arreglo, del primero al último (las vistas JSP recorren ese arreglo)
-    public Object[] aArreglo() {
-        Object[] arreglo = new Object[tamanio];
-        Nodo<T> actual = cabeza;
-        for (int i = 0; i < tamanio; i++) {
-            arreglo[i] = actual.dato;
-            actual = actual.siguiente;
-        }
-        return arreglo;
+    // Primer nodo: desde aquí se empieza a recorrer la lista
+    public Nodo<T> getCabeza() {
+        return cabeza;
     }
 
-    // Permite recorrer la lista con for-each, desde la cabeza
-    @Override
-    public Iterator<T> iterator() {
-        return new Iterador<>(cabeza);
+    // Copia los elementos a un arreglo (las páginas JSP recorren ese arreglo)
+    public Object[] aArreglo() {
+        Object[] arreglo = new Object[tamanio];
+        Nodo<T> aux = cabeza;
+        int i = 0;
+        while (aux != null) {
+            arreglo[i] = aux.getDato();
+            aux = aux.getSiguiente();
+            i++;
+        }
+        return arreglo;
     }
 }

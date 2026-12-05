@@ -8,7 +8,7 @@
             <span class="chip-estructura">Check-in</span>
         </div>
         <dl class="datos">
-            <dt>Fecha de ingreso</dt><dd>${hoja.fechaIngresoTexto}</dd>
+            <dt>Fecha de ingreso</dt><dd>${hoja.fechaIngreso}</dd>
             <dt>Recibió</dt><dd><c:out value="${hoja.registradoPor}"/></dd>
             <dt>Kilometraje</dt><dd>${hoja.kilometrajeTexto}</dd>
             <dt>Combustible</dt>

@@ -11,7 +11,7 @@
     <div>
         <div class="migas"><a href="${ctx}/admin/clientes">Clientes</a> / ${cliente.id}</div>
         <h1><c:out value="${cliente.nombreCompleto}"/></h1>
-        <p class="subtitulo">Cliente desde el ${cliente.fechaRegistroTexto}.</p>
+        <p class="subtitulo">Cliente desde el ${cliente.fechaRegistro}.</p>
     </div>
     <div class="acciones">
         <a class="boton" href="${urlEditar}">Editar datos</a>
@@ -27,8 +27,8 @@
             <dt>Nombre</dt><dd><c:out value="${cliente.nombreCompleto}"/></dd>
             <dt>Dirección</dt><dd><c:out value="${cliente.direccion}"/></dd>
             <dt>Código postal</dt><dd><c:out value="${cliente.codigoPostal}"/></dd>
-            <dt>Celular</dt><dd>${cliente.telefonoCelularTexto}</dd>
-            <dt>Emergencias</dt><dd>${cliente.telefonoEmergenciaTexto}</dd>
+            <dt>Celular</dt><dd>${cliente.telefonoCelular}</dd>
+            <dt>Emergencias</dt><dd>${cliente.telefonoEmergencia}</dd>
         </dl>
     </section>
 
@@ -53,7 +53,7 @@
                             <p class="texto-suave">
                                 Visitas registradas: ${vehiculo.cantidadVisitas}
                                 <c:if test="${vehiculo.enTaller}">
-                                    · <span class="insignia insignia-${vehiculo.ultimaOrden.estado.claseCss}">En el taller (${vehiculo.ultimaOrden.folio})</span>
+                                    · <span class="insignia insignia-${vehiculo.ultimaOrden.claseEstado}">En el taller (${vehiculo.ultimaOrden.folio})</span>
                                 </c:if>
                             </p>
                             <div class="auto-acciones">

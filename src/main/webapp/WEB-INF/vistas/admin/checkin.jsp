@@ -30,7 +30,7 @@
             <label class="campo">Kilometraje actual (odómetro) <span class="obligatorio">*</span>
                 <input type="number" name="kilometraje" value="${fn:escapeXml(param.kilometraje)}" required min="0" max="2000000" step="1" placeholder="Ej. 52340">
                 <c:if test="${not empty ultima}">
-                    <span class="ayuda">Visita anterior (${ultima.folio}, ${ultima.hojaIngreso.fechaIngresoTexto}): ${ultima.hojaIngreso.kilometrajeTexto}</span>
+                    <span class="ayuda">Visita anterior (${ultima.folio}, ${ultima.hojaIngreso.fechaIngreso}): ${ultima.hojaIngreso.kilometrajeTexto}</span>
                 </c:if>
             </label>
             <div class="campo">

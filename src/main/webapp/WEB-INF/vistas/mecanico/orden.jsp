@@ -8,7 +8,7 @@
 <div class="encabezado-pagina">
     <div>
         <div class="migas"><a href="${ctx}/mecanico/inicio">Mi tablero</a> / ${orden.folio}</div>
-        <h1>Orden ${orden.folio} <span class="insignia insignia-${orden.estado.claseCss}">${orden.estado.etiqueta}</span></h1>
+        <h1>Orden ${orden.folio} <span class="insignia insignia-${orden.claseEstado}">${orden.estado}</span></h1>
         <p class="nota-solo-lectura">Vista de consulta: no puedes modificar los datos del cliente, del vehículo ni el check-in.</p>
     </div>
 </div>
@@ -17,7 +17,7 @@
     <h2>Falla reportada por el cliente</h2>
     <p class="falla-reportada"><c:out value="${orden.fallaReportada}"/></p>
     <c:if test="${orden.enProceso}">
-        <p class="texto-suave">La está atendiendo <c:out value="${orden.nombreMecanico}"/> desde el ${orden.fechaInicioTexto}.</p>
+        <p class="texto-suave">La está atendiendo <c:out value="${orden.nombreMecanico}"/> desde el ${orden.fechaInicio}.</p>
     </c:if>
 </section>
 
@@ -44,7 +44,7 @@
     <section class="tarjeta">
         <h3>Trabajo realizado</h3>
         <p class="texto-largo"><c:out value="${orden.trabajoRealizado}"/></p>
-        <p class="texto-suave">Mecánico: <c:out value="${orden.nombreMecanico}"/> · Terminó: ${orden.fechaTerminoTexto}</p>
+        <p class="texto-suave">Mecánico: <c:out value="${orden.nombreMecanico}"/> · Terminó: ${orden.fechaTermino}</p>
     </section>
 </c:if>
 

@@ -26,7 +26,7 @@
                         <span><c:out value="${ordenCola.vehiculo.descripcion}"/></span>
                         <span class="placas placas-chica"><c:out value="${ordenCola.vehiculo.placas}"/></span>
                         <span class="ticket-falla"><c:out value="${ordenCola.fallaReportada}"/></span>
-                        <span class="ticket-hora">Llegó: ${ordenCola.hojaIngreso.fechaIngresoTexto}</span>
+                        <span class="ticket-hora">Llegó: ${ordenCola.hojaIngreso.fechaIngreso}</span>
                     </a>
                 </li>
             </c:forEach>

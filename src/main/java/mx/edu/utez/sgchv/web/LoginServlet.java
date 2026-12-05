@@ -2,73 +2,62 @@ package mx.edu.utez.sgchv.web;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 import mx.edu.utez.sgchv.modelo.Usuario;
-import mx.edu.utez.sgchv.servicio.UsuariosDelSistema;
+import mx.edu.utez.sgchv.servicio.Taller;
 
 import java.io.IOException;
 
-// Inicio y cierre de sesión: "/" y "/login" muestran el formulario, "/logout" cierra la sesión
-@WebServlet(urlPatterns = {"", "/login", "/logout"})
-public class LoginServlet extends ServletBase {
+// Inicio de sesión (atiende "/" y "/login")
+@WebServlet(urlPatterns = {"", "/login"})
+public class LoginServlet extends HttpServlet {
 
-    // Muestra el formulario de inicio de sesión (o cierra la sesión si la ruta es /logout)
+    // Muestra el formulario (si ya inició sesión, lo manda a su pantalla)
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        if (req.getServletPath().equals("/logout")) {
-            cerrarSesion(req, resp);
-            return;
-        }
-        Usuario usuario = usuarioActual(req);
-        if (usuario != null) {
-            redirigir(req, resp, paginaDeInicio(usuario)); // ya había iniciado sesión
-            return;
-        }
-        mostrarLogin(req, resp, null, "");
-    }
-
-    // Revisa usuario y contraseña y guarda al usuario en la sesión
-    @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        String nombreUsuario = parametro(req, "usuario");
-        Usuario usuario = taller().autenticar(nombreUsuario, req.getParameter("contrasena"));
-        if (usuario == null) {
-            mostrarLogin(req, resp, "Usuario o contraseña incorrectos.", nombreUsuario);
-            return;
-        }
-        HttpSession anterior = req.getSession(false);
-        if (anterior != null) {
-            anterior.invalidate(); // se descarta la sesión anterior y se crea una nueva
-        }
-        req.getSession(true).setAttribute("usuario", usuario);
-        redirigir(req, resp, paginaDeInicio(usuario));
-    }
-
-    // Destruye la sesión y regresa al login con el mensaje "Cerraste sesión correctamente"
-    private void cerrarSesion(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        HttpSession sesion = req.getSession(false);
-        if (sesion != null) {
-            sesion.invalidate();
-        }
-        redirigir(req, resp, "/login?salio=1");
-    }
-
-    // Pantalla de inicio según el perfil
-    private String paginaDeInicio(Usuario usuario) {
-        if (usuario.isAdministrador()) {
-            return "/admin/inicio";
-        }
-        return "/mecanico/inicio";
-    }
-
-    // Muestra el formulario con un posible error y la tabla de usuarios de prueba
-    private void mostrarLogin(HttpServletRequest req, HttpServletResponse resp, String error, String usuarioEscrito)
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        req.setAttribute("error", error);
-        req.setAttribute("usuarioEscrito", usuarioEscrito);
-        req.setAttribute("usuariosDemo", UsuariosDelSistema.LISTA);
-        mostrar(req, resp, "login");
+        Usuario usuario = (Usuario) request.getSession().getAttribute("usuario");
+        if (usuario != null) {
+            irAInicio(usuario, request, response);
+            return;
+        }
+        mostrarFormulario(request, response, null, "");
+    }
+
+    // Revisa el usuario y la contraseña; si son correctos guarda al usuario en la sesión
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        String nombreUsuario = request.getParameter("usuario").trim();
+        String contrasena = request.getParameter("contrasena");
+
+        Usuario usuario = Taller.autenticar(nombreUsuario, contrasena);
+        if (usuario == null) {
+            mostrarFormulario(request, response, "Usuario o contraseña incorrectos.", nombreUsuario);
+            return;
+        }
+        request.getSession().setAttribute("usuario", usuario);
+        irAInicio(usuario, request, response);
+    }
+
+    // El administrador va a su panel y el mecánico a su tablero
+    private void irAInicio(Usuario usuario, HttpServletRequest request, HttpServletResponse response)
+            throws IOException {
+        if (usuario.isAdministrador()) {
+            response.sendRedirect(request.getContextPath() + "/admin/inicio");
+        } else {
+            response.sendRedirect(request.getContextPath() + "/mecanico/inicio");
+        }
+    }
+
+    // Muestra login.jsp con un posible mensaje de error y la tabla de usuarios de prueba
+    private void mostrarFormulario(HttpServletRequest request, HttpServletResponse response, String error,
+                                   String usuarioEscrito) throws ServletException, IOException {
+        request.setAttribute("error", error);
+        request.setAttribute("usuarioEscrito", usuarioEscrito);
+        request.setAttribute("usuariosDemo", Taller.usuarios);
+        request.getRequestDispatcher("/WEB-INF/vistas/login.jsp").forward(request, response);
     }
 }

@@ -20,7 +20,7 @@
         <a class="boton" href="${urlCliente}">Ver propietario</a>
         <c:choose>
             <c:when test="${vehiculo.enTaller}">
-                <span class="insignia insignia-${ultima.estado.claseCss}">En el taller con la orden ${ultima.folio}</span>
+                <span class="insignia insignia-${ultima.claseEstado}">En el taller con la orden ${ultima.folio}</span>
             </c:when>
             <c:otherwise>
                 <a class="boton boton-primario" href="${urlCheckin}">Registrar ingreso (check-in)</a>
@@ -48,8 +48,8 @@
         <dl class="datos">
             <dt>ID</dt><dd><a class="mono" href="${urlCliente}">${dueno.id}</a></dd>
             <dt>Nombre</dt><dd><c:out value="${dueno.nombreCompleto}"/></dd>
-            <dt>Celular</dt><dd>${dueno.telefonoCelularTexto}</dd>
-            <dt>Emergencias</dt><dd>${dueno.telefonoEmergenciaTexto}</dd>
+            <dt>Celular</dt><dd>${dueno.telefonoCelular}</dd>
+            <dt>Emergencias</dt><dd>${dueno.telefonoEmergencia}</dd>
         </dl>
     </section>
 
@@ -66,9 +66,9 @@
                 <c:url var="urlUltima" value="/admin/ordenes/ver"><c:param name="folio" value="${ultima.folio}"/></c:url>
                 <dl class="datos">
                     <dt>Visitas</dt><dd>${vehiculo.cantidadVisitas}</dd>
-                    <dt>Última visita</dt><dd><a href="${urlUltima}">${ultima.folio}</a> · ${ultima.hojaIngreso.fechaIngresoTexto}</dd>
+                    <dt>Última visita</dt><dd><a href="${urlUltima}">${ultima.folio}</a> · ${ultima.hojaIngreso.fechaIngreso}</dd>
                     <dt>Último km</dt><dd>${ultima.hojaIngreso.kilometrajeTexto}</dd>
-                    <dt>Estado</dt><dd><span class="insignia insignia-${ultima.estado.claseCss}">${ultima.estado.etiqueta}</span></dd>
+                    <dt>Estado</dt><dd><span class="insignia insignia-${ultima.claseEstado}">${ultima.estado}</span></dd>
                 </dl>
             </c:otherwise>
         </c:choose>

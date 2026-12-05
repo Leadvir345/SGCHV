@@ -41,7 +41,7 @@
                             <td><span class="placas placas-chica"><c:out value="${orden.vehiculo.placas}"/></span></td>
                             <td><span class="recortar"><c:out value="${orden.fallaReportada}"/></span></td>
                             <td><c:out value="${orden.nombreMecanico}"/></td>
-                            <td>${orden.fechaInicioTexto}</td>
+                            <td>${orden.fechaInicio}</td>
                         </tr>
                     </c:forEach>
                     </tbody>
@@ -72,7 +72,7 @@
                             <td><c:out value="${orden.vehiculo.descripcion}"/><br><span class="placas placas-chica"><c:out value="${orden.vehiculo.placas}"/></span></td>
                             <td><span class="recortar"><c:out value="${orden.trabajoRealizado}"/></span></td>
                             <td><c:out value="${orden.nombreMecanico}"/></td>
-                            <td>${orden.fechaTerminoTexto}</td>
+                            <td>${orden.fechaTermino}</td>
                         </tr>
                     </c:forEach>
                     </tbody>

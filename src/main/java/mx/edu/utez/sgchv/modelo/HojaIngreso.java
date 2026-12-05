@@ -3,27 +3,25 @@ package mx.edu.utez.sgchv.modelo;
 import mx.edu.utez.sgchv.estructuras.ListaEnlazada;
 
 import java.io.Serializable;
-import java.time.LocalDateTime;
 
-// Hoja de ingreso (check-in): cómo llega el vehículo al taller.
-// La inspección se guarda en ARREGLOS PARALELOS a los catálogos: la posición i corresponde a la posición i del catálogo.
+// Hoja de ingreso (check-in): cómo llegó el vehículo al taller.
+// Usa ARREGLOS PARALELOS: la posición i de cada arreglo corresponde a la posición i de su catálogo.
+// Ejemplo: si danosCarroceria[1] = 1, el "Cofre" (zona 1) tiene un "Rayón" (daño 1).
 public class HojaIngreso implements Serializable {
 
-    private static final long serialVersionUID = 1L; // versión de la clase (para el archivo de datos)
-
-    private final int kilometraje;
-    private final int nivelCombustible;         // posición en NIVELES_COMBUSTIBLE
-    private final boolean[] sistemasFuncionan;  // paralelo a SISTEMAS (true = funciona)
-    private final boolean[] testigosEncendidos; // paralelo a TESTIGOS (true = encendido)
-    private final int[] danosCarroceria;        // paralelo a ZONAS_CARROCERIA (valor = posición en TIPOS_DANO)
-    private final int[] estadoNeumaticos;       // paralelo a NEUMATICOS (valor = posición en ESTADOS_NEUMATICO)
-    private final String observaciones;
-    private final LocalDateTime fechaIngreso;
-    private final String registradoPor;         // quién recibió el vehículo
+    private int kilometraje;
+    private int nivelCombustible;         // posición en NIVELES_COMBUSTIBLE (0 = reserva ... 4 = lleno)
+    private boolean[] sistemasFuncionan;  // paralelo a SISTEMAS (true = funciona)
+    private boolean[] testigosEncendidos; // paralelo a TESTIGOS (true = encendido)
+    private int[] danosCarroceria;        // paralelo a ZONAS_CARROCERIA (el valor es la posición en TIPOS_DANO)
+    private int[] estadoNeumaticos;       // paralelo a NEUMATICOS (el valor es la posición en ESTADOS_NEUMATICO)
+    private String observaciones;
+    private String fechaIngreso;          // por ejemplo "20/11/2026 14:35"
+    private String registradoPor;         // quién recibió el vehículo
 
     public HojaIngreso(int kilometraje, int nivelCombustible, boolean[] sistemasFuncionan,
                        boolean[] testigosEncendidos, int[] danosCarroceria, int[] estadoNeumaticos,
-                       String observaciones, LocalDateTime fechaIngreso, String registradoPor) {
+                       String observaciones, String fechaIngreso, String registradoPor) {
         this.kilometraje = kilometraje;
         this.nivelCombustible = nivelCombustible;
         this.sistemasFuncionan = sistemasFuncionan;
@@ -35,17 +33,16 @@ public class HojaIngreso implements Serializable {
         this.registradoPor = registradoPor;
     }
 
-    // Hoja vacía para iniciar el formulario: todos los sistemas funcionan, sin testigos ni daños
+    // Hoja vacía para el formulario: todos los sistemas funcionan, sin testigos ni daños
     public static HojaIngreso enBlanco() {
         boolean[] sistemas = new boolean[Catalogos.SISTEMAS.length];
         for (int i = 0; i < sistemas.length; i++) {
             sistemas[i] = true;
         }
-        return new HojaIngreso(0, -1, sistemas,
-                new boolean[Catalogos.TESTIGOS.length],
-                new int[Catalogos.ZONAS_CARROCERIA.length],
-                new int[Catalogos.NEUMATICOS.length],
-                "", null, "");
+        boolean[] testigos = new boolean[Catalogos.TESTIGOS.length];         // todos en false
+        int[] danos = new int[Catalogos.ZONAS_CARROCERIA.length];            // todos en 0 (sin daño)
+        int[] neumaticos = new int[Catalogos.NEUMATICOS.length];             // todos en 0 (bueno)
+        return new HojaIngreso(0, -1, sistemas, testigos, danos, neumaticos, "", "", "");
     }
 
     public int getKilometraje() {
@@ -76,7 +73,7 @@ public class HojaIngreso implements Serializable {
         return observaciones;
     }
 
-    public LocalDateTime getFechaIngreso() {
+    public String getFechaIngreso() {
         return fechaIngreso;
     }
 
@@ -84,29 +81,24 @@ public class HojaIngreso implements Serializable {
         return registradoPor;
     }
 
-    // Kilometraje con formato "52,340 km"
+    // Kilometraje con separador de miles: 52340 -> "52,340 km"
     public String getKilometrajeTexto() {
-        return Formato.kilometros(kilometraje);
+        return String.format("%,d km", kilometraje);
     }
 
-    // Fecha de ingreso con formato "dd/MM/yyyy HH:mm"
-    public String getFechaIngresoTexto() {
-        return Formato.fechaHora(fechaIngreso);
-    }
-
-    // Nivel de combustible como texto ("1/2", "Lleno", ...)
+    // Nivel de combustible como texto, por ejemplo "1/2"
     public String getNivelCombustibleTexto() {
-        if (Catalogos.posicionValida(Catalogos.NIVELES_COMBUSTIBLE, nivelCombustible)) {
-            return Catalogos.NIVELES_COMBUSTIBLE[nivelCombustible];
+        if (nivelCombustible < 0 || nivelCombustible >= Catalogos.NIVELES_COMBUSTIBLE.length) {
+            return "";
         }
-        return "";
+        return Catalogos.NIVELES_COMBUSTIBLE[nivelCombustible];
     }
 
     // Cuántas zonas de la carrocería tienen daño (recorre el arreglo)
     public int getCantidadDanos() {
         int total = 0;
-        for (int codigo : danosCarroceria) {
-            if (codigo != 0) {
+        for (int i = 0; i < danosCarroceria.length; i++) {
+            if (danosCarroceria[i] != 0) {
                 total++;
             }
         }
@@ -116,21 +108,21 @@ public class HojaIngreso implements Serializable {
     // Cuántos testigos están encendidos (recorre el arreglo)
     public int getCantidadTestigosEncendidos() {
         int total = 0;
-        for (boolean encendido : testigosEncendidos) {
-            if (encendido) {
+        for (int i = 0; i < testigosEncendidos.length; i++) {
+            if (testigosEncendidos[i]) {
                 total++;
             }
         }
         return total;
     }
 
-    // Textos "Zona: tipo de daño" de las zonas dañadas, por ejemplo "Cofre: Rayón"
+    // Textos de las zonas dañadas, por ejemplo "Cofre: Rayón"
     public Object[] getDanosTexto() {
         ListaEnlazada<String> textos = new ListaEnlazada<>();
         for (int i = 0; i < danosCarroceria.length; i++) {
-            int codigo = danosCarroceria[i];
-            if (codigo != 0 && Catalogos.posicionValida(Catalogos.TIPOS_DANO, codigo)) {
-                textos.agregar(Catalogos.ZONAS_CARROCERIA[i] + ": " + Catalogos.TIPOS_DANO[codigo]);
+            int tipo = danosCarroceria[i];
+            if (tipo > 0 && tipo < Catalogos.TIPOS_DANO.length) {
+                textos.agregar(Catalogos.ZONAS_CARROCERIA[i] + ": " + Catalogos.TIPOS_DANO[tipo]);
             }
         }
         return textos.aArreglo();

@@ -5,44 +5,30 @@ import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;
 import mx.edu.utez.sgchv.modelo.Catalogos;
-import mx.edu.utez.sgchv.persistencia.ArchivoDatos;
 import mx.edu.utez.sgchv.servicio.DatosDeEjemplo;
-import mx.edu.utez.sgchv.servicio.DatosTaller;
-import mx.edu.utez.sgchv.servicio.TallerService;
+import mx.edu.utez.sgchv.servicio.Taller;
 
-import java.io.File;
-
-// Se ejecuta una sola vez al arrancar Tomcat: carga los datos del archivo (o los de ejemplo)
-// y deja el servicio y los catálogos disponibles para los servlets y las vistas
+// Se ejecuta una sola vez, cuando arranca Tomcat
 @WebListener
 public class InicioAplicacion implements ServletContextListener {
 
     @Override
     public void contextInitialized(ServletContextEvent evento) {
-        ServletContext contexto = evento.getServletContext();
-        File archivo = new File(System.getProperty("user.home"), "sgchv-datos/sgchv.dat");
-
-        // Si el archivo existe y se puede leer, se usan sus datos; si no, se cargan los datos de ejemplo
-        DatosTaller datos = (DatosTaller) ArchivoDatos.cargar(archivo);
-        TallerService taller;
-        if (datos != null) {
-            taller = new TallerService(datos, archivo);
-            contexto.log("[SGCHV] Datos cargados desde " + archivo);
-        } else {
-            taller = new TallerService(new DatosTaller(), archivo);
-            DatosDeEjemplo.cargar(taller);
-            contexto.log("[SGCHV] Se cargaron los datos de ejemplo y se guardaron en " + archivo);
+        // Se leen los datos del archivo; si no existe (o no se puede leer) se cargan los datos de ejemplo
+        boolean seCargo = Taller.cargar();
+        if (!seCargo) {
+            DatosDeEjemplo.cargar();
         }
-        contexto.setAttribute("taller", taller);
 
-        // Catálogos (arreglos) para las vistas: ${TRANSMISIONES}, ${ZONAS_CARROCERIA}, ...
-        contexto.setAttribute("TRANSMISIONES", Catalogos.TRANSMISIONES);
-        contexto.setAttribute("NIVELES_COMBUSTIBLE", Catalogos.NIVELES_COMBUSTIBLE);
-        contexto.setAttribute("SISTEMAS", Catalogos.SISTEMAS);
-        contexto.setAttribute("TESTIGOS", Catalogos.TESTIGOS);
-        contexto.setAttribute("ZONAS_CARROCERIA", Catalogos.ZONAS_CARROCERIA);
-        contexto.setAttribute("TIPOS_DANO", Catalogos.TIPOS_DANO);
-        contexto.setAttribute("NEUMATICOS", Catalogos.NEUMATICOS);
-        contexto.setAttribute("ESTADOS_NEUMATICO", Catalogos.ESTADOS_NEUMATICO);
+        // Los catálogos (arreglos) quedan disponibles para todas las páginas: ${SISTEMAS}, ${TESTIGOS}, ...
+        ServletContext aplicacion = evento.getServletContext();
+        aplicacion.setAttribute("TRANSMISIONES", Catalogos.TRANSMISIONES);
+        aplicacion.setAttribute("NIVELES_COMBUSTIBLE", Catalogos.NIVELES_COMBUSTIBLE);
+        aplicacion.setAttribute("SISTEMAS", Catalogos.SISTEMAS);
+        aplicacion.setAttribute("TESTIGOS", Catalogos.TESTIGOS);
+        aplicacion.setAttribute("ZONAS_CARROCERIA", Catalogos.ZONAS_CARROCERIA);
+        aplicacion.setAttribute("TIPOS_DANO", Catalogos.TIPOS_DANO);
+        aplicacion.setAttribute("NEUMATICOS", Catalogos.NEUMATICOS);
+        aplicacion.setAttribute("ESTADOS_NEUMATICO", Catalogos.ESTADOS_NEUMATICO);
     }
 }

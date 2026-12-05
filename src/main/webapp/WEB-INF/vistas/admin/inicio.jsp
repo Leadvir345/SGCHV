@@ -62,7 +62,7 @@
                                 <td class="mono"><a href="${urlOrden}">${orden.folio}</a></td>
                                 <td><c:out value="${orden.vehiculo.descripcion}"/></td>
                                 <td><c:out value="${orden.nombreMecanico}"/></td>
-                                <td>${orden.fechaInicioTexto}</td>
+                                <td>${orden.fechaInicio}</td>
                             </tr>
                         </c:forEach>
                         </tbody>
@@ -91,8 +91,8 @@
                             <tr>
                                 <td class="mono"><a href="${urlOrden}">${orden.folio}</a></td>
                                 <td><c:out value="${orden.vehiculo.descripcion}"/></td>
-                                <td>${orden.hojaIngreso.fechaIngresoTexto}</td>
-                                <td><span class="insignia insignia-${orden.estado.claseCss}">${orden.estado.etiqueta}</span></td>
+                                <td>${orden.hojaIngreso.fechaIngreso}</td>
+                                <td><span class="insignia insignia-${orden.claseEstado}">${orden.estado}</span></td>
                             </tr>
                         </c:forEach>
                         </tbody>

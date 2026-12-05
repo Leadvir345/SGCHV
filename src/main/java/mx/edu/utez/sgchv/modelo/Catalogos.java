@@ -1,7 +1,7 @@
 package mx.edu.utez.sgchv.modelo;
 
 // Catálogos fijos del sistema guardados en ARREGLOS.
-// En la hoja de ingreso se usan arreglos paralelos: la posición i del resultado corresponde a la posición i del catálogo.
+// En la hoja de ingreso se usan arreglos paralelos: la posición i del resultado es la posición i del catálogo.
 public class Catalogos {
 
     // Tipos de transmisión
@@ -25,7 +25,7 @@ public class Catalogos {
         "Frenos", "ABS", "Bolsa de aire (airbag)"
     };
 
-    // Zonas del diagrama de carrocería
+    // Zonas del diagrama de carrocería (17 zonas)
     public static final String[] ZONAS_CARROCERIA = {
         "Defensa delantera",                 // 0
         "Cofre",                             // 1
@@ -60,19 +60,4 @@ public class Catalogos {
     public static final String[] ESTADOS_NEUMATICO = {
         "Bueno", "Regular", "Malo / desgastado"
     };
-
-    // Búsqueda lineal: regresa la posición del texto en el catálogo (-1 si no está)
-    public static int posicionDe(String[] catalogo, String valor) {
-        for (int i = 0; i < catalogo.length; i++) {
-            if (catalogo[i].equalsIgnoreCase(valor)) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    // Indica si la posición existe en el catálogo
-    public static boolean posicionValida(String[] catalogo, int posicion) {
-        return posicion >= 0 && posicion < catalogo.length;
-    }
 }

@@ -4,21 +4,19 @@ import mx.edu.utez.sgchv.estructuras.Pila;
 
 import java.io.Serializable;
 
-// Vehículo con sus datos técnicos y su historial (pila de órdenes de trabajo)
+// Vehículo con sus datos técnicos. Su historial de visitas es una PILA de órdenes de trabajo.
 public class Vehiculo implements Serializable {
 
-    private static final long serialVersionUID = 1L; // versión de la clase (para el archivo de datos)
-
-    private final String placas;
-    private final String vin;
-    private final String marca;
-    private final String modelo;
-    private final int anio;
-    private final String transmision;
-    private final String color;
-    private final String tipoMotor;
-    private final String idCliente;                            // ID del dueño
-    private final Pila<OrdenTrabajo> historial = new Pila<>(); // tope = visita más reciente
+    private String placas;
+    private String vin;
+    private String marca;
+    private String modelo;
+    private int anio;
+    private String transmision;
+    private String color;
+    private String tipoMotor;
+    private String idCliente;                                  // ID del dueño
+    private Pila<OrdenTrabajo> historial = new Pila<>();       // tope = visita más reciente
 
     public Vehiculo(String placas, String vin, String marca, String modelo, int anio,
                     String transmision, String color, String tipoMotor, String idCliente) {
@@ -78,17 +76,17 @@ public class Vehiculo implements Serializable {
         return marca + " " + modelo + " " + anio;
     }
 
-    // Cantidad de visitas registradas
+    // Cuántas veces ha venido al taller
     public int getCantidadVisitas() {
         return historial.tamanio();
     }
 
-    // Última visita: el tope de la pila
+    // Última visita: la que está en el tope de la pila
     public OrdenTrabajo getUltimaOrden() {
         return historial.verTope();
     }
 
-    // El auto está en el taller si su última visita no ha terminado
+    // El auto sigue en el taller si su última visita no ha terminado
     public boolean isEnTaller() {
         OrdenTrabajo ultima = historial.verTope();
         return ultima != null && !ultima.isTerminada();

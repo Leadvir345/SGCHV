@@ -45,9 +45,9 @@
                         <tr>
                             <td class="mono"><a href="${urlCliente}">${cliente.id}</a></td>
                             <td><c:out value="${cliente.nombreCompleto}"/></td>
-                            <td>${cliente.telefonoCelularTexto}</td>
+                            <td>${cliente.telefonoCelular}</td>
                             <td class="num">${cliente.cantidadVehiculos}</td>
-                            <td>${cliente.fechaRegistroTexto}</td>
+                            <td>${cliente.fechaRegistro}</td>
                             <td><a class="boton" href="${urlCliente}">Ver expediente</a></td>
                         </tr>
                     </c:forEach>

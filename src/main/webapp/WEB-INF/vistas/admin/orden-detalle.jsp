@@ -14,12 +14,12 @@
 <div class="encabezado-pagina">
     <div>
         <div class="migas"><a href="${ctx}/admin/ordenes">Órdenes</a> / ${orden.folio}</div>
-        <h1>Orden de trabajo ${orden.folio} <span class="insignia insignia-${orden.estado.claseCss}">${orden.estado.etiqueta}</span></h1>
+        <h1>Orden de trabajo ${orden.folio} <span class="insignia insignia-${orden.claseEstado}">${orden.estado}</span></h1>
         <p class="subtitulo">
             <c:choose>
                 <c:when test="${orden.pendiente}">En la cola de espera: posición ${posicionEnCola} de ${tamanioCola}.</c:when>
-                <c:when test="${orden.enProceso}">La está atendiendo <c:out value="${orden.nombreMecanico}"/> desde el ${orden.fechaInicioTexto}.</c:when>
-                <c:otherwise>Terminada el ${orden.fechaTerminoTexto} por <c:out value="${orden.nombreMecanico}"/>.</c:otherwise>
+                <c:when test="${orden.enProceso}">La está atendiendo <c:out value="${orden.nombreMecanico}"/> desde el ${orden.fechaInicio}.</c:when>
+                <c:otherwise>Terminada el ${orden.fechaTermino} por <c:out value="${orden.nombreMecanico}"/>.</c:otherwise>
             </c:choose>
         </p>
     </div>
@@ -35,8 +35,8 @@
         <dl class="datos">
             <dt>ID</dt><dd><a class="mono" href="${urlCliente}">${dueno.id}</a></dd>
             <dt>Nombre</dt><dd><c:out value="${dueno.nombreCompleto}"/></dd>
-            <dt>Celular</dt><dd>${dueno.telefonoCelularTexto}</dd>
-            <dt>Emergencias</dt><dd>${dueno.telefonoEmergenciaTexto}</dd>
+            <dt>Celular</dt><dd>${dueno.telefonoCelular}</dd>
+            <dt>Emergencias</dt><dd>${dueno.telefonoEmergencia}</dd>
         </dl>
     </section>
     <section class="tarjeta">
@@ -64,7 +64,7 @@
     <c:choose>
         <c:when test="${orden.terminada}">
             <p class="texto-largo"><c:out value="${orden.trabajoRealizado}"/></p>
-            <p class="texto-suave">Mecánico: <c:out value="${orden.nombreMecanico}"/> · Inicio: ${orden.fechaInicioTexto} · Término: ${orden.fechaTerminoTexto}</p>
+            <p class="texto-suave">Mecánico: <c:out value="${orden.nombreMecanico}"/> · Inicio: ${orden.fechaInicio} · Término: ${orden.fechaTermino}</p>
         </c:when>
         <c:otherwise>
             <p class="vacio">Pendiente: lo escribe el mecánico cuando termina la orden.</p>

@@ -2,16 +2,26 @@ package mx.edu.utez.sgchv.estructuras;
 
 import java.io.Serializable;
 
-// Nodo: guarda un dato y la referencia al siguiente nodo (lo usan la lista, la pila y la cola)
-class Nodo<T> implements Serializable {
+// Nodo: una "cajita" que guarda un dato y apunta al siguiente nodo
+public class Nodo<T> implements Serializable {
 
-    private static final long serialVersionUID = 1L; // versión de la clase (para el archivo de datos)
+    private T dato;            // información que guarda
+    private Nodo<T> siguiente; // el nodo que sigue (null si es el último)
 
-    T dato;            // información que guarda el nodo
-    Nodo<T> siguiente; // siguiente nodo (null si es el último)
-
-    Nodo(T dato) {
+    public Nodo(T dato) {
         this.dato = dato;
         this.siguiente = null;
+    }
+
+    public T getDato() {
+        return dato;
+    }
+
+    public Nodo<T> getSiguiente() {
+        return siguiente;
+    }
+
+    public void setSiguiente(Nodo<T> siguiente) {
+        this.siguiente = siguiente;
     }
 }

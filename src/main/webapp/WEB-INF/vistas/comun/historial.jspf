@@ -14,13 +14,13 @@
                     <div class="evento-cabecera">
                         <c:if test="${posVisita.first and marcarTope}"><span class="etiqueta-tope">Tope · más reciente</span></c:if>
                         <a href="${urlVisita}">${visita.folio}</a>
-                        <span class="insignia insignia-${visita.estado.claseCss}">${visita.estado.etiqueta}</span>
-                        <span class="evento-fecha">${visita.hojaIngreso.fechaIngresoTexto} · ${visita.hojaIngreso.kilometrajeTexto}</span>
+                        <span class="insignia insignia-${visita.claseEstado}">${visita.estado}</span>
+                        <span class="evento-fecha">${visita.hojaIngreso.fechaIngreso} · ${visita.hojaIngreso.kilometrajeTexto}</span>
                     </div>
                     <p><strong>Falla reportada:</strong> <span class="texto-largo"><c:out value="${visita.fallaReportada}"/></span></p>
                     <c:if test="${not empty visita.trabajoRealizado}">
                         <p><strong>Trabajo realizado:</strong> <span class="texto-largo"><c:out value="${visita.trabajoRealizado}"/></span></p>
-                        <p class="evento-meta">Mecánico: <c:out value="${visita.nombreMecanico}"/> · Terminó: ${visita.fechaTerminoTexto}</p>
+                        <p class="evento-meta">Mecánico: <c:out value="${visita.nombreMecanico}"/> · Terminó: ${visita.fechaTermino}</p>
                     </c:if>
                 </li>
             </c:forEach>

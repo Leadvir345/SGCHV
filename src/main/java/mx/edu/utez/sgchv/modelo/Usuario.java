@@ -2,18 +2,16 @@ package mx.edu.utez.sgchv.modelo;
 
 import java.io.Serializable;
 
-// Usuario que inicia sesión (se guarda en la sesión de Tomcat)
+// Usuario que inicia sesión. El rol es "ADMIN" (recepción y gerente) o "MECANICO"
 public class Usuario implements Serializable {
 
-    private static final long serialVersionUID = 1L; // versión de la clase (para la sesión)
+    private String usuario;
+    private String contrasena;
+    private String nombre;
+    private String puesto;
+    private String rol;
 
-    private final String usuario;
-    private final String contrasena;
-    private final String nombre;
-    private final String puesto;
-    private final Rol rol;
-
-    public Usuario(String usuario, String contrasena, String nombre, String puesto, Rol rol) {
+    public Usuario(String usuario, String contrasena, String nombre, String puesto, String rol) {
         this.usuario = usuario;
         this.contrasena = contrasena;
         this.nombre = nombre;
@@ -37,17 +35,17 @@ public class Usuario implements Serializable {
         return puesto;
     }
 
-    public Rol getRol() {
+    public String getRol() {
         return rol;
     }
 
-    // En las vistas se usa como ${usuario.administrador}
+    // En las páginas se usa como ${usuario.administrador}
     public boolean isAdministrador() {
-        return rol == Rol.ADMINISTRADOR;
+        return rol.equals("ADMIN");
     }
 
-    // En las vistas se usa como ${usuario.mecanico}
+    // En las páginas se usa como ${usuario.mecanico}
     public boolean isMecanico() {
-        return rol == Rol.MECANICO;
+        return rol.equals("MECANICO");
     }
 }

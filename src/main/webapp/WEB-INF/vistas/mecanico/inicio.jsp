@@ -22,7 +22,7 @@
             </div>
             <p><strong><c:out value="${ordenActual.vehiculo.descripcion}"/></strong> · <span class="placas placas-chica"><c:out value="${ordenActual.vehiculo.placas}"/></span></p>
             <p class="falla-reportada"><c:out value="${ordenActual.fallaReportada}"/></p>
-            <p class="texto-suave">La tomaste el ${ordenActual.fechaInicioTexto}. Termínala para poder tomar la siguiente.</p>
+            <p class="texto-suave">La tomaste el ${ordenActual.fechaInicio}. Termínala para poder tomar la siguiente.</p>
             <a class="boton boton-primario boton-grande" href="${urlActual}">Ver detalle y terminar</a>
         </section>
     </c:when>
@@ -39,7 +39,7 @@
                 <c:otherwise>
                     <p><strong>${siguiente.folio}</strong> · <c:out value="${siguiente.vehiculo.descripcion}"/> · <span class="placas placas-chica"><c:out value="${siguiente.vehiculo.placas}"/></span></p>
                     <p class="falla-reportada"><c:out value="${siguiente.fallaReportada}"/></p>
-                    <p class="texto-suave">Llegó el ${siguiente.hojaIngreso.fechaIngresoTexto}. Es la orden que lleva más tiempo esperando.</p>
+                    <p class="texto-suave">Llegó el ${siguiente.hojaIngreso.fechaIngreso}. Es la orden que lleva más tiempo esperando.</p>
                     <form method="post" action="${ctx}/mecanico/tomar">
                         <button class="boton boton-primario boton-grande" type="submit">Tomar siguiente orden</button>
                     </form>
@@ -76,7 +76,7 @@
                             <td class="mono"><a href="${urlOrden}">${orden.folio}</a></td>
                             <td><c:out value="${orden.vehiculo.descripcion}"/><br><span class="placas placas-chica"><c:out value="${orden.vehiculo.placas}"/></span></td>
                             <td><span class="recortar"><c:out value="${orden.trabajoRealizado}"/></span></td>
-                            <td>${orden.fechaTerminoTexto}</td>
+                            <td>${orden.fechaTermino}</td>
                         </tr>
                     </c:forEach>
                     </tbody>

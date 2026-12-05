@@ -53,13 +53,11 @@
     <c:remove var="aviso" scope="session"/>
     <c:remove var="avisoTipo" scope="session"/>
 </c:if>
-<c:if test="${not empty errores}">
+<c:if test="${not empty error}">
     <div class="alerta alerta-error" role="alert">
         <strong>Revisa lo siguiente:</strong>
         <ul>
-            <c:forEach var="mensajeError" items="${errores}">
-                <li><c:out value="${mensajeError}"/></li>
-            </c:forEach>
+            <li><c:out value="${error}"/></li>
         </ul>
     </div>
 </c:if>
